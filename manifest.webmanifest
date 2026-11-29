@@ -1,0 +1,10 @@
+{
+  "name": "1908AU AI",
+  "short_name": "1908AU",
+  "description": "Your World. Your AI.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090414",
+  "theme_color": "#090414",
+  "icons": [{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
