@@ -1,1 +1,62 @@
-
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090414"><meta name="description" content="1908AU — Your World. Your AI.">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon.svg">
+<title>1908AU AI</title>
+<style>
+:root{color-scheme:dark;--bg:#090414;--panel:#140b25;--line:#40206b;--purple:#a855f7;--pink:#ec35ff;--text:#f8f2ff;--muted:#b9a8ce}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#3c1264 0,transparent 45%),var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.app{max-width:760px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:12px;padding:17px 4px;border-bottom:1px solid #3a1d58}
+.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#d946ef,#6d28d9);display:grid;place-items:center;font-weight:900;box-shadow:0 0 24px #a855f788;font-size:13px}
+h1{font-size:21px;margin:0;letter-spacing:1px}header p{margin:2px 0 0;color:var(--muted);font-size:12px}.status{margin-left:auto;font-size:11px;color:#d9b7ff;border:1px solid #7040a0;padding:6px 9px;border-radius:20px}
+main{flex:1;display:flex;flex-direction:column;gap:14px;padding:22px 0}
+.welcome{text-align:center;padding:28px 12px 16px}.orb{width:86px;height:86px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;font-size:35px;background:radial-gradient(circle,#9b4dff,#32105c 68%,#160b29);border:1px solid #d879ff;box-shadow:0 0 35px #a855f7aa}
+.welcome h2{font-size:25px;margin:0 0 8px}.welcome p{color:var(--muted);margin:0;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}.chip{background:#1b1030;border:1px solid #59327d;color:#e9d7ff;padding:9px 12px;border-radius:20px;font-size:12px}
+#chat{display:flex;flex-direction:column;gap:12px;padding:0 2px}.bubble{max-width:88%;padding:13px 15px;border-radius:18px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:linear-gradient(135deg,#7e22ce,#a21caf);border-bottom-right-radius:5px}.assistant{align-self:flex-start;background:#1a1028;border:1px solid #442760;border-bottom-left-radius:5px}.error{color:#ffb4c2}
+.composer{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 20%);padding:12px 0 calc(14px + env(safe-area-inset-bottom))}
+.tools{display:flex;gap:8px;align-items:center;margin-bottom:9px}.tools select,.tools button{background:#170d27;border:1px solid #4c2c68;color:#eadcff;border-radius:12px;padding:8px 10px;font-size:12px}
+.inputrow{display:flex;gap:8px;background:#170d27;border:1px solid #7443a0;border-radius:19px;padding:7px;box-shadow:0 0 22px #7c3aed25}
+textarea{flex:1;resize:none;max-height:120px;min-height:42px;background:transparent;border:0;outline:0;color:white;padding:10px;font:inherit}
+.send{width:45px;border:0;border-radius:14px;background:linear-gradient(135deg,#a855f7,#db28d8);color:white;font-size:20px;font-weight:bold}
+.note{text-align:center;color:#8f7da5;font-size:10px;margin:8px 0 0}
+button{cursor:pointer}button:disabled{opacity:.5}
+</style>
+</head>
+<body><div class="app">
+<header><div class="logo">1908<br>AU</div><div><h1>1908AU AI</h1><p>Your World. Your AI.</p></div><span class="status">✦ AI ASSISTANT</span></header>
+<main>
+<section class="welcome" id="welcome"><div class="orb">✧</div><h2>Welcome to 1908AU</h2><p>Ask anything. Let's make something amazing.</p><div class="chips"><button class="chip" data-prompt="Help me improve my English.">Improve my English</button><button class="chip" data-prompt="Give me 5 online earning ideas for beginners.">Online earning ideas</button><button class="chip" data-prompt="Explain something interesting in simple words.">Teach me something</button></div></section>
+<section id="chat" aria-live="polite"></section>
+</main>
+<section class="composer"><div class="tools"><select id="language" aria-label="Language"><option value="Reply in the user's language.">Auto language</option><option value="Reply in English.">English</option><option value="Reply in Hindi.">हिन्दी</option><option value="Reply in Urdu.">اردو</option></select><button id="voice" type="button">🎙 Voice</button><button id="clear" type="button">Clear chat</button></div><div class="inputrow"><textarea id="message" placeholder="Message 1908AU..." rows="1"></textarea><button class="send" id="send" aria-label="Send">➤</button></div><p class="note">AI can make mistakes. Check important information.</p></section>
+</div>
+<script>
+const chat=document.querySelector('#chat'), box=document.querySelector('#message'), send=document.querySelector('#send'), welcome=document.querySelector('#welcome');
+let history=[];
+try{history=JSON.parse(localStorage.getItem('1908au-history')||'[]');}catch{}
+function bubble(role,text,cls=''){const el=document.createElement('div');el.className='bubble '+role+' '+cls;el.textContent=text;chat.append(el);el.scrollIntoView({behavior:'smooth',block:'end'});}
+history.forEach(m=>bubble(m.role,m.content));
+if(history.length)welcome.hidden=true;
+async function submit(text=box.value.trim()){
+ if(!text||send.disabled)return;welcome.hidden=true;box.value='';bubble('user',text);send.disabled=true;
+ const pending=document.createElement('div');pending.className='bubble assistant';pending.textContent='1908AU is thinking…';chat.append(pending);
+ try{
+  const lang=document.querySelector('#language').value;
+  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:lang+'\\n'+text,history:history.slice(-10)})});
+  const data=await r.json();if(!r.ok)throw new Error(data.error||'Unable to connect.');
+  pending.textContent=data.answer;history.push({role:'user',content:text},{role:'assistant',content:data.answer});history=history.slice(-20);localStorage.setItem('1908au-history',JSON.stringify(history));
+ }catch(e){pending.textContent=e.message;pending.classList.add('error');}
+ finally{send.disabled=false;box.focus();}
+}
+send.addEventListener('click',()=>submit());box.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit();}});
+document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>submit(b.dataset.prompt)));
+document.querySelector('#clear').addEventListener('click',()=>{history=[];localStorage.removeItem('1908au-history');chat.innerHTML='';welcome.hidden=false;});
+document.querySelector('#voice').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('Voice input is not supported in this browser. Try Chrome.');return;}const rec=new SR();rec.lang={'Reply in Hindi.':'hi-IN','Reply in Urdu.':'ur-PK'}[document.querySelector('#language').value]||'en-IN';rec.onresult=e=>{box.value=e.results[0][0].transcript;box.focus();};rec.start();});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js'));
+</script>
+</body></html>
