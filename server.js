@@ -1,62 +1,40 @@
-import "dotenv/config";
 import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 const app = express();
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-app.use(express.json({ limit: "1mb" }));
+const PORT = process.env.PORT || 3000;
+
+app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
-app.post("/api/chat", async (req, res) => {
-  try {
-    const { message, history = [] } = req.body ?? {};
-    if (!process.env.OPENAI_API_KEY) {
-      return res.status(503).json({ error: "AI is not connected yet. Add your API key to the server's .env file." });
-    }
-    if (typeof message !== "string" || !message.trim()) {
-      return res.status(400).json({ error: "Please enter a message." });
-    }
+// AI Reply Logic
+app.post("/api/chat", (req, res) => {
+  const msg = (req.body.message || "").toLowerCase();
+  let reply = "Samajh gaya, batao aur kya karna hai?";
 
-    const safeHistory = Array.isArray(history)
-      ? history.slice(-10).filter(x =>
-          x && ["user", "assistant"].includes(x.role) &&
-          typeof x.content === "string"
-        )
-      : [];
-
-    const response = await fetch("https://api.openai.com/v1/responses", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-5.5",
-        instructions: "You are 1908AU, a friendly, accurate personal AI assistant. Help in English, Hindi, or Urdu. Be clear and concise. Do not claim to have capabilities you do not have.",
-        input: [...safeHistory, { role: "user", content: message.trim() }]
-      })
-    });
-
-    const data = await response.json();
-    if (!response.ok) {
-      console.error("AI provider error:", data);
-      return res.status(502).json({ error: "The AI service could not answer just now. Please try again." });
-    }
-
-    const answer = (data.output || [])
-      .filter(item => item.type === "message")
-      .flatMap(item => item.content || [])
-      .filter(item => item.type === "output_text")
-      .map(item => item.text)
-      .join("\n");
-
-    res.json({ answer: answer || "I couldn't generate a text response. Please try again." });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Something went wrong. Please try again." });
+  if (msg.includes("hello") || msg.includes("hi") || msg.includes("salam") || msg.includes("assalam")) {
+    reply = "Assalam-o-Alaikum! Main 1908 AI hu, batao kya help karu?";
+  } else if (msg.includes("kaise ho") || msg.includes("how are you")) {
+    reply = "Main bilkul mast hu! Tum sunao, kaise ho?";
+  } else if (msg.includes("naam")) {
+    reply = "Mera naam 1908 AI hai, tumhara dost.";
+  } else if (msg.includes("kya kar") || msg.includes("kar sakte")) {
+    reply = "Main tumse baat kar sakta hu, sawal jawab de sakta hu, aur tumhari help kar sakta hu.";
+  } else if (msg.includes("bye") || msg.includes("allah hafiz")) {
+    reply = "Allah Hafiz! Phir milte hain.";
   }
+
+  res.json({ reply });
 });
 
-const port = process.env.PORT || 3000;
-app.listen(port, () => console.log(`1908AU AI running on port ${port}`));
+app.get("*", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
