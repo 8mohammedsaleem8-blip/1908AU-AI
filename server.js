@@ -3,7 +3,7 @@ const app = express();
 app.use(express.json());
 app.use(express.static("public"));
 
-app.post("/chat", async (req, res) => {
+app.post("/api/chat", async (req, res) => {
   const userMsg = req.body.message || "";
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return res.json({ reply: "GEMINI_API_KEY not set" });
