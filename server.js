@@ -12,7 +12,7 @@ app.post("/api/chat", async (req, res) => {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) return res.json({ reply: "GEMINI_API_KEY Render me nahi lagi hai." });
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
 
     const response = await fetch(url, {
       method: "POST",
@@ -23,7 +23,7 @@ app.post("/api/chat", async (req, res) => {
     });
 
     const data = await response.json();
-    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry bhai, thoda dobara bolo.";
+    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || ("Error: " + JSON.stringify(data?.error || data));
     res.json({ reply });
   } catch (e) {
     console.error(e);
